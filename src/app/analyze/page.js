@@ -190,6 +190,49 @@ export default function AnalyzePage() {
                     </div>
                   </div>
                   
+                  {/* AI Analysis Section */}
+                  <div style={{
+                    background: 'linear-gradient(135deg, rgba(127, 86, 255, 0.12), rgba(128, 255, 86, 0.04))',
+                    border: '1px solid var(--glass-border)',
+                    borderRadius: '15px',
+                    padding: '1.5rem',
+                    marginTop: '1rem',
+                    boxShadow: '0 8px 32px 0 rgba(127, 86, 255, 0.05)'
+                  }}>
+                    <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.6rem', flexWrap: 'wrap', gap: '0.5rem'}}>
+                      <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--lime-green)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                          <polyline points="2 17 12 22 22 17"></polyline>
+                          <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                        <h3 style={{margin: 0, color: 'white', fontFamily: 'var(--font-heading)', fontSize: '1.1rem'}}>AI Fundamental & On-Chain Analysis</h3>
+                      </div>
+                      <span style={{
+                        background: 'var(--neon-purple)',
+                        color: 'white',
+                        fontSize: '0.7rem',
+                        fontWeight: '800',
+                        padding: '3px 10px',
+                        borderRadius: '20px',
+                        letterSpacing: '0.05em',
+                        boxShadow: '0 0 10px rgba(127,86,255,0.4)'
+                      }}>
+                        MODEL: NEX-N2-PRO
+                      </span>
+                    </div>
+                    
+                    <div style={{
+                      color: 'var(--text-main)',
+                      fontSize: '0.9rem',
+                      lineHeight: '1.6',
+                      whiteSpace: 'pre-wrap',
+                      textAlign: 'left'
+                    }}>
+                      {analysisResult.ai_analysis}
+                    </div>
+                  </div>
+
                   <div style={{flex: 1, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--glass-border)', borderRadius: '10px', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: '1rem'}}>
                      <p style={{color: 'var(--text-muted)', fontSize: '0.85rem'}}>
                        ✓ Analisis Komposit Selesai. Laporan <span style={{color: 'white', fontWeight: 'bold'}}>{analysisResult.token}</span> divisualisasikan menggunakan data dari AI Model dan eksekusi Apache Kafka Pipeline. 
