@@ -186,67 +186,71 @@ export default function AnalyzePage() {
         <nav><ul><li><Link href="/" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Beranda</Link></li></ul></nav>
       </header>
 
-      <section style={{ paddingTop: '6rem', paddingBottom: '4rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <h1 style={{ fontSize: '2.2rem', marginBottom: '0.5rem', textAlign: 'center' }}>
-          Pusat <span className="text-gradient">Analitik Web3</span>
-        </h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '2rem', textAlign: 'center' }}>
-          Ditenagai oleh <strong style={{ color: 'var(--neon-purple)' }}>Nex-N2-Pro</strong> via Silicon Flow — Analisis AI Real-time
-        </p>
-
-        {/* Search */}
-        <form onSubmit={handleAnalyze} style={{ display: 'flex', gap: '0.75rem', width: '100%', maxWidth: '640px', marginBottom: '2.5rem', padding: '0 1rem' }}>
-          <input
-            type="text"
-            placeholder="Contract address / ticker (mis: BTC, SOL, 0x...)"
-            className="search-input"
-            value={address}
-            onChange={e => setAddress(e.target.value)}
-            required
-          />
-          <button type="submit" className="btn-primary" style={{ whiteSpace: 'nowrap' }} disabled={isLoading}>
-            {isLoading ? '⏳ Memuat...' : '🔍 Analisis'}
-          </button>
-        </form>
-
-        {/* Dashboard */}
-        <div className="hero-dashboard-mockup" style={{ margin: '0 auto', width: '100%', maxWidth: '900px' }}>
-          <div className="mockup-header">
-            <div className="mockup-dot dot-r" /><div className="mockup-dot dot-y" /><div className="mockup-dot dot-g" />
+      <section style={{ paddingTop: '5rem', paddingBottom: '4rem', display: 'flex', flexDirection: 'column' }}>
+        {/* Top bar: title + search */}
+        <div style={{ padding: '2rem 2.5rem 1.5rem', borderBottom: '1px solid var(--glass-border)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1.5rem', justifyContent: 'space-between' }}>
+          <div>
+            <h1 style={{ fontSize: '1.6rem', marginBottom: '0.2rem' }}>
+              Pusat <span className="text-gradient">Analitik Web3</span>
+            </h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0 }}>
+              Ditenagai oleh <strong style={{ color: 'var(--neon-purple)' }}>Nex-N2-Pro</strong> via Silicon Flow — Real-time
+            </p>
           </div>
-          <div className="mockup-body">
+          <form onSubmit={handleAnalyze} style={{ display: 'flex', gap: '0.65rem', flex: '1', maxWidth: '560px', minWidth: '260px' }}>
+            <input
+              type="text"
+              placeholder="Contract address / ticker (mis: BTC, SOL, 0x...)"
+              className="search-input"
+              value={address}
+              onChange={e => setAddress(e.target.value)}
+              required
+            />
+            <button type="submit" className="btn-primary" style={{ whiteSpace: 'nowrap' }} disabled={isLoading}>
+              {isLoading ? '⏳ Memuat...' : '🔍 Analisis'}
+            </button>
+          </form>
+        </div>
+
+        {/* Full-width dashboard body */}
+        <div style={{ display: 'flex', flex: 1, minHeight: '80vh' }}>
             {/* Sidebar */}
-            <div className="mockup-sidebar">
+            <div style={{ width: '220px', flexShrink: 0, borderRight: '1px solid var(--glass-border)', padding: '1.5rem 1.2rem', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               {result ? (
                 <>
-                  <div style={{ color: 'var(--lime-green)', fontWeight: 800, fontSize: '1rem', marginBottom: '0.5rem' }}>📊 Hasil Analitik</div>
-                  <div style={{ color: 'white', wordBreak: 'break-all', fontSize: '0.85rem', marginBottom: '0.8rem' }}>{result.token}</div>
-                  {result.hasRealData && <div style={{ background: 'rgba(128,255,86,0.12)', border: '1px solid rgba(128,255,86,0.3)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', color: '#80ff56', marginBottom: '0.8rem' }}>✅ Data Real-time</div>}
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: '0.3rem' }}>NLP Dokumen</div>
-                  <div style={{ color: 'white', fontSize: '0.82rem', marginBottom: '0.8rem' }}>{result.details.nlp.status}</div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: '0.3rem' }}>On-Chain</div>
-                  <div style={{ color: 'white', fontSize: '0.82rem', marginBottom: '0.8rem' }}>{result.details.onchain.status}</div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: '0.3rem' }}>Sentimen</div>
-                  <div style={{ color: 'white', fontSize: '0.82rem', marginBottom: 'auto' }}>{result.details.sentiment.status}</div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', marginTop: '1rem' }}>
+                  <div style={{ color: 'var(--lime-green)', fontWeight: 800, fontSize: '0.95rem' }}>📊 Hasil Analitik</div>
+                  <div style={{ color: 'white', wordBreak: 'break-all', fontSize: '0.82rem' }}>{result.token}</div>
+                  {result.hasRealData && <div style={{ background: 'rgba(128,255,86,0.12)', border: '1px solid rgba(128,255,86,0.3)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.7rem', color: '#80ff56' }}>✅ Data Real-time</div>}
+                  <div style={{ borderTop: '1px solid var(--glass-border)', paddingTop: '0.8rem' }}>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', marginBottom: '0.2rem' }}>NLP Dokumen</div>
+                    <div style={{ color: 'white', fontSize: '0.8rem' }}>{result.details.nlp.status}</div>
+                  </div>
+                  <div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', marginBottom: '0.2rem' }}>On-Chain</div>
+                    <div style={{ color: 'white', fontSize: '0.8rem' }}>{result.details.onchain.status}</div>
+                  </div>
+                  <div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem', marginBottom: '0.2rem' }}>Sentimen</div>
+                    <div style={{ color: 'white', fontSize: '0.8rem' }}>{result.details.sentiment.status}</div>
+                  </div>
+                  <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--glass-border)', color: 'var(--text-muted)', fontSize: '0.7rem' }}>
                     AI Engine: <span style={{ color: aiDone ? '#80ff56' : aiStreaming ? '#ffbd2e' : 'var(--text-muted)' }}>
-                      {aiDone ? '● Selesai' : aiStreaming ? '● Streaming...' : '○ Standby'}
+                      {aiDone ? '● Selesai' : aiStreaming ? '● Generating...' : '○ Standby'}
                     </span>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="skeleton-box" style={{ height: '36px', width: '100%' }} />
-                  <div className="skeleton-box" style={{ height: '18px', width: '80%' }} />
-                  <div className="skeleton-box" style={{ height: '18px', width: '60%' }} />
-                  <div className="skeleton-box" style={{ height: '18px', width: '70%' }} />
-                  <div className="skeleton-box" style={{ height: '80px', width: '100%', marginTop: 'auto' }} />
+                  <div className="skeleton-box" style={{ height: '28px', width: '100%' }} />
+                  <div className="skeleton-box" style={{ height: '14px', width: '80%' }} />
+                  <div className="skeleton-box" style={{ height: '14px', width: '60%' }} />
+                  <div className="skeleton-box" style={{ height: '14px', width: '70%' }} />
                 </>
               )}
             </div>
 
-            {/* Main */}
-            <div className="mockup-main" style={{ overflowY: 'auto', paddingRight: '8px' }}>
+            {/* Main Content */}
+            <div style={{ flex: 1, overflowY: 'auto', padding: '1.75rem 2rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               {result ? (
                 <>
                   {/* Token Header */}
@@ -337,7 +341,7 @@ export default function AnalyzePage() {
                     </div>
 
                     {/* AI Content */}
-                    <div ref={aiRef} style={{ maxHeight: '400px', overflowY: 'auto', paddingRight: '4px' }}>
+                    <div ref={aiRef} style={{ paddingRight: '4px' }}>
                       {aiError ? (
                         <div style={{ color: '#ff5f56', fontSize: '0.85rem', padding: '1rem', background: 'rgba(255,95,86,0.08)', borderRadius: '8px', border: '1px solid rgba(255,95,86,0.2)' }}>
                           ⚠️ {aiError}
@@ -386,8 +390,7 @@ export default function AnalyzePage() {
               )}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
       <style>{`
         @keyframes pulse {

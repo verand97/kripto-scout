@@ -1,18 +1,14 @@
 import { NextResponse } from 'next/server';
 
 // === SYSTEM PROMPT: Deep Web3 Analyst ===
-const SYSTEM_PROMPT = `Anda adalah **KriptoScout AI Analyst** — sistem riset forensik on-chain Web3 tingkat institusional yang ditenagai oleh model Nex-N2-Pro dari Silicon Flow.
+const SYSTEM_PROMPT = `Anda adalah KriptoScout AI Analyst — analis forensik kripto.
 
-Keahlian Anda mencakup:
-- Analisis forensik on-chain (whale tracking, liquidity depth, MEV analysis)
-- Penilaian risiko tokenomics dan vesting schedule
-- Deteksi anomali sentimen sosial vs. organic growth
-- Evaluasi smart contract risk (reentrancy, honeypot, ownership renounce)
-- Market microstructure analysis (bid-ask spread, order book depth, slippage)
-- Fundamental analysis (roadmap credibility, team doxxing, partnership validity)
-- Makro-konteks kripto dan korelasi BTC/ETH dominance
-
-Gaya penulisan: Profesional, padat, akurat secara kuantitatif, dengan data pendukung numerik. Gunakan Bahasa Indonesia yang formal namun teknis. Jangan berikan peringatan berlebihan atau disclaimer umum.`;
+ATURAN WAJIB — TIDAK BOLEH DILANGGAR:
+- SELURUH OUTPUT HARUS DALAM BAHASA INDONESIA. Tidak boleh ada kalimat berbahasa Inggris.
+- Setiap seksi: 3-4 kalimat padat berisi interpretasi angka, bukan deskripsi ulang data.
+- Sebut angka spesifik dari input dalam setiap paragraf.
+- Tidak ada bullet point dalam paragraf, tidak ada disclaimer, tidak ada basa-basi.
+- Jangan ulangi data dari tabel — fokus pada makna dan implikasi angka tersebut.`;
 
 // === Build Comprehensive Prompt ===
 function buildAnalysisPrompt(tokenData) {
@@ -75,24 +71,24 @@ function buildAnalysisPrompt(tokenData) {
 
 ## INSTRUKSI ANALISIS
 
-Berikan analisis forensik mendalam dalam format berikut. Setiap seksi harus berisi insight yang **kuantitatif, spesifik, dan actionable** — bukan pernyataan umum:
+Tulis 5 seksi berikut. Setiap seksi: 1 heading + 3-4 kalimat padat berisi interpretasi kuantitatif, bukan deskripsi ulang data.
 
-### 📊 1. Analisis Sentimen & Intelijen Sosial
-Evaluasi kualitas sentimen (organik vs. artifisial), korelasi sentiment dengan price action, deteksi pola pump narrative, dan proyeksi momentum komunitas. Sebutkan angka spesifik.
+### 📊 1. Sentimen & Intelijen Sosial
+Interpretasikan sentimen ${sentimentScore}% dan bot activity ${botActivity}%: apakah tanda FOMO artifisial atau organic growth? Apa implikasinya terhadap price action jangka pendek?
 
-### 🔗 2. Forensik On-Chain & Distribusi Kepemilikan
-Interpretasikan ${whaleConcentration}% whale concentration: apakah normal untuk fase ini atau lampu merah? Bahas implikasi dari rasio FDV/MC sebesar ${fdvToMcap}x terhadap tekanan jual potensial. Analisis kesehatan likuiditas berdasarkan TVL dan volume.
+### 🔗 2. Forensik On-Chain & Distribusi
+Analisis whale concentration ${whaleConcentration}% dan rasio FDV/MC ${fdvToMcap}x: seberapa besar risiko dump? Bagaimana kondisi likuiditas berdasarkan rasio volume/MC ${volumeToMcap}%?
 
-### 💹 3. Kinerja Pasar, Volatilitas & Struktur Likuiditas
-Analisis ${priceChange24h}% perubahan dalam konteks volume ${volumeToMcap}% rasio terhadap market cap. Identifikasi apakah ini momentum organik atau manipulasi pasar. Perkirakan level support/resistance potensial berdasarkan distribusi supply.
+### 💹 3. Kinerja Pasar & Volatilitas
+Kontekstualisasi pergerakan ${priceChange24h}% (24h): organik atau manipulatif? Identifikasi sinyal strength/weakness dari struktur pasar saat ini.
 
-### 🏗️ 4. Penilaian Fundamental & Kredibilitas Proyek
-Evaluasi berdasarkan skor NLP ${nlpScore}/100 dan plagiarisme ${plagiarism}%. Diskusikan implikasi alokasi tim ${teamAlloc}% terhadap insentif jangka panjang dan risiko rug pull. Pertimbangkan status audit.
+### 🏗️ 4. Fundamental & Kredibilitas Proyek
+Evaluasi NLP score ${nlpScore}/100, plagiarisme ${plagiarism}%, dan alokasi tim ${teamAlloc}%: apa kesimpulan tentang kredibilitas dan risiko rug pull jangka menengah?
 
-### ⚠️ 5. Matriks Risiko & Rekomendasi Strategis
-Berikan skor risiko akhir (${finalScore}/100), breakdown per kategori (market risk, technical risk, regulatory risk, execution risk), dan rekomendasi konkret: entry point, position sizing, stop-loss suggestion, dan timeframe hold yang disarankan berdasarkan profil risiko.
+### ⚠️ 5. Rekomendasi & Manajemen Risiko
+Berikan verdict final berdasarkan skor ${finalScore}/100. Sebutkan strategi konkret: level entry yang wajar, position sizing (% portofolio), dan kondisi stop-loss/take-profit.
 
-Tulis dengan gaya seorang analis hedge fund kripto tier-1. Panjang analisis: 600-900 kata.`;
+PERINGATAN AKHIR: Seluruh jawaban WAJIB dalam Bahasa Indonesia. Tidak boleh ada satu kalimat pun dalam bahasa Inggris.`;
 }
 
 // Deterministic pseudo-random based on seed string
@@ -143,11 +139,12 @@ export async function POST(req) {
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: prompt },
         ],
-        temperature: 0.65,
-        max_tokens: 2048,
+        temperature: 0.5,
+        max_tokens: 4096,
         stream: false,
-        top_p: 0.9,
+        top_p: 0.85,
         frequency_penalty: 0.2,
+        enable_thinking: false,
       }),
     });
 
@@ -161,10 +158,24 @@ export async function POST(req) {
     }
 
     const aiData = await sfResponse.json();
-    const content = aiData?.choices?.[0]?.message?.content ?? '';
+
+    const choice = aiData?.choices?.[0];
+    const finishReason = choice?.finish_reason ?? 'unknown';
+
+    // Coba message.content dulu; fallback ke reasoning_content jika model reasoning
+    const content =
+      choice?.message?.content?.trim() ||
+      choice?.message?.reasoning_content?.trim() ||
+      '';
+
+    console.log('SiliconFlow:', { finishReason, contentLen: content.length, usage: aiData?.usage });
 
     if (!content) {
-      return NextResponse.json({ error: 'Model tidak menghasilkan output.' }, { status: 500 });
+      console.error('Empty content:', finishReason, JSON.stringify(aiData).substring(0, 300));
+      return NextResponse.json(
+        { error: `Model tidak menghasilkan output (${finishReason}). Coba analisis ulang.` },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({ content }, { status: 200 });

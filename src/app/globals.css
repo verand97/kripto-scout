@@ -216,6 +216,13 @@ nav a:hover {
   transform: perspective(1000px) rotateX(0deg);
 }
 
+/* Analyze page: full viewport layout overrides */
+.analyze-layout {
+  display: flex;
+  flex: 1;
+  min-height: 80vh;
+}
+
 .mockup-header {
   height: 40px;
   border-bottom: 1px solid var(--glass-border);
@@ -678,5 +685,10 @@ footer {
   }
   .hero-cta {
       flex-direction: column;
+  }
+
+  /* Analyze page sidebar collapse */
+  .analyze-sidebar-hide {
+    display: none;
   }
 }
