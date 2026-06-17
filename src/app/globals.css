@@ -64,7 +64,8 @@ h1, h2, h3, h4 {
 }
 
 header {
-  padding: 1.5rem 5%;
+  height: 72px;
+  padding: 0 5%;
   display: flex;
   justify-content: space-between;
   align-items: center;

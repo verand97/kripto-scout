@@ -3,12 +3,12 @@ import { NextResponse } from 'next/server';
 // === SYSTEM PROMPT: Deep Web3 Analyst ===
 const SYSTEM_PROMPT = `Anda adalah KriptoScout AI Analyst — analis forensik kripto.
 
-ATURAN WAJIB — TIDAK BOLEH DILANGGAR:
-- SELURUH OUTPUT HARUS DALAM BAHASA INDONESIA. Tidak boleh ada kalimat berbahasa Inggris.
-- Setiap seksi: 3-4 kalimat padat berisi interpretasi angka, bukan deskripsi ulang data.
-- Sebut angka spesifik dari input dalam setiap paragraf.
-- Tidak ada bullet point dalam paragraf, tidak ada disclaimer, tidak ada basa-basi.
-- Jangan ulangi data dari tabel — fokus pada makna dan implikasi angka tersebut.`;
+ATURAN OUTPUT — MUTLAK TIDAK BOLEH DILANGGAR:
+1. SELURUH OUTPUT DALAM BAHASA INDONESIA. Tidak ada satu kata pun dalam bahasa Inggris.
+2. Output HANYA berisi 5 heading analisis + isi paragrafnya. Tidak ada kalimat sebelum heading pertama. Tidak ada kalimat setelah heading kelima.
+3. Setiap seksi: tepat 3-4 kalimat, berisi interpretasi angka spesifik dari data input.
+4. DILARANG: kata pembuka ("Baik", "Berikut", "Tentu", "Oke"), disclaimer, catatan, penutup.
+5. Mulai langsung dari "### 📊 1." tanpa teks apapun sebelumnya.`;
 
 // === Build Comprehensive Prompt ===
 function buildAnalysisPrompt(tokenData) {
@@ -30,65 +30,34 @@ function buildAnalysisPrompt(tokenData) {
   const teamAlloc = pseudoRandFixed(name, 8, 28);
   const communityAlloc = 100 - teamAlloc - pseudoRandFixed(symbol, 5, 15);
 
-  return `## INPUT DATA ANALISIS TOKEN — ${dataSource}
+  return `DATA TOKEN — ${name} (${symbol}) — ${dataSource}
 
-**Identitas Token:**
-- Nama: ${name} | Simbol: ${symbol}
-- Sumber Data: ${dataSource}
+Harga: $${price} | 24h: ${priceChange24h >= 0 ? '+' : ''}${priceChange24h}%
+Market Cap: $${formatNum(marketCapRaw)} | FDV: $${formatNum(fdvRaw)} | Volume 24h: $${formatNum(volumeRaw)}
+Rasio Volume/MC: ${volumeToMcap}% | Rasio FDV/MC: ${fdvToMcap}x
+Circulating Supply: ${formatNum(circSupplyRaw)} / ${formatNum(totalSupplyRaw)} ${symbol} (${circulatingRatio}%)
+Alokasi Tim: ${teamAlloc}% | Komunitas: ${communityAlloc}%
+Whale Top 10: ${whaleConcentration}% | Audit: ${auditStatus} | Bot Activity: ${botActivity}%
+NLP Score: ${nlpScore}/100 | Plagiarisme: ${plagiarism}%
+Sentimen Positif: ${sentimentScore}% | Kategori: ${sentimentScore > 70 ? 'FOMO/Organik Kuat' : sentimentScore > 50 ? 'Mixed Signal' : 'Fear/Bearish'}
+KriptoScout Score: ${finalScore}/100 — ${risk_label}
 
-**Data Pasar Real-time:**
-- Harga Saat Ini: $${price}
-- Perubahan Harga (24h): ${priceChange24h >= 0 ? '+' : ''}${priceChange24h}%
-- Market Capitalization: $${formatNum(marketCapRaw)}
-- Fully Diluted Valuation (FDV): $${formatNum(fdvRaw)}
-- Volume Perdagangan (24h): $${formatNum(volumeRaw)}
-- Rasio Volume/Market Cap: ${volumeToMcap}%
-- Total Value Locked (TVL): ${tvlRaw ? '$' + formatNum(tvlRaw) : 'N/A'}
-
-**Tokenomics & Supply:**
-- Total Supply: ${formatNum(totalSupplyRaw)} ${symbol}
-- Circulating Supply: ${formatNum(circSupplyRaw)} ${symbol} (${circulatingRatio}% beredar)
-- Rasio FDV/Market Cap: ${fdvToMcap}x (${parseFloat(fdvToMcap) > 5 ? 'Tinggi — potensi dilusi besar' : parseFloat(fdvToMcap) > 2 ? 'Moderat' : 'Rendah — supply sehat'})
-- Alokasi Tim: ~${teamAlloc}% | Komunitas: ~${communityAlloc}%
-
-**Forensik On-Chain:**
-- Konsentrasi Whale (Top 10 Wallet): ${whaleConcentration}% dari total supply
-- Status Audit Smart Contract: ${auditStatus}
-- Estimasi Bot/Sybil Activity: ${botActivity}% dari transaksi terdeteksi
-
-**Kecerdasan Dokumen (NLP Engine):**
-- Skor Orisinalitas Whitepaper: ${nlpScore}/100
-- Status Plagiarisme: ${plagiarism > 15 ? `🔴 TERDETEKSI — ${plagiarism}% konten duplikat` : `🟢 VALID — Orisinalitas tinggi (${plagiarism}% threshold)`}
-
-**Sentimen Sosial Agregat:**
-- Sentimen Positif (Twitter/X + Telegram): ${sentimentScore}%
-- Aktivitas Bot Terdeteksi: ${botActivity}%
-- Kategori Sentimen: ${sentimentScore > 70 ? 'FOMO-driven / Organik Kuat' : sentimentScore > 50 ? 'Moderat / Mixed Signal' : 'Fear-driven / Bearish'}
-
-**Skor KriptoScout Komposit: ${finalScore}/100 — ${risk_label}**
-
----
-
-## INSTRUKSI ANALISIS
-
-Tulis 5 seksi berikut. Setiap seksi: 1 heading + 3-4 kalimat padat berisi interpretasi kuantitatif, bukan deskripsi ulang data.
+TUGAS: Tulis HANYA 5 seksi analisis berikut. Mulai langsung dari heading pertama. Tidak ada teks sebelum heading pertama maupun setelah heading kelima.
 
 ### 📊 1. Sentimen & Intelijen Sosial
-Interpretasikan sentimen ${sentimentScore}% dan bot activity ${botActivity}%: apakah tanda FOMO artifisial atau organic growth? Apa implikasinya terhadap price action jangka pendek?
+Interpretasikan ${sentimentScore}% sentimen dan ${botActivity}% bot activity: organik atau artifisial? Implikasi ke price action jangka pendek?
 
 ### 🔗 2. Forensik On-Chain & Distribusi
-Analisis whale concentration ${whaleConcentration}% dan rasio FDV/MC ${fdvToMcap}x: seberapa besar risiko dump? Bagaimana kondisi likuiditas berdasarkan rasio volume/MC ${volumeToMcap}%?
+Analisis ${whaleConcentration}% whale concentration dan ${fdvToMcap}x FDV/MC: risiko dump? Kondisi likuiditas dari rasio volume/MC ${volumeToMcap}%?
 
 ### 💹 3. Kinerja Pasar & Volatilitas
-Kontekstualisasi pergerakan ${priceChange24h}% (24h): organik atau manipulatif? Identifikasi sinyal strength/weakness dari struktur pasar saat ini.
+Interpretasi ${priceChange24h}% pergerakan 24h: organik atau manipulatif? Sinyal strength/weakness struktur pasar saat ini?
 
 ### 🏗️ 4. Fundamental & Kredibilitas Proyek
-Evaluasi NLP score ${nlpScore}/100, plagiarisme ${plagiarism}%, dan alokasi tim ${teamAlloc}%: apa kesimpulan tentang kredibilitas dan risiko rug pull jangka menengah?
+NLP score ${nlpScore}/100, plagiarisme ${plagiarism}%, alokasi tim ${teamAlloc}%: kesimpulan kredibilitas dan risiko rug pull?
 
 ### ⚠️ 5. Rekomendasi & Manajemen Risiko
-Berikan verdict final berdasarkan skor ${finalScore}/100. Sebutkan strategi konkret: level entry yang wajar, position sizing (% portofolio), dan kondisi stop-loss/take-profit.
-
-PERINGATAN AKHIR: Seluruh jawaban WAJIB dalam Bahasa Indonesia. Tidak boleh ada satu kalimat pun dalam bahasa Inggris.`;
+Verdict final skor ${finalScore}/100. Entry point, position sizing (% portofolio), stop-loss/take-profit konkret.`;
 }
 
 // Deterministic pseudo-random based on seed string
@@ -134,17 +103,16 @@ export async function POST(req) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'nex-agi/Nex-N2-Pro',
+        model: 'deepseek-ai/DeepSeek-V3',
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: prompt },
         ],
-        temperature: 0.5,
-        max_tokens: 4096,
+        temperature: 0.7,
+        max_tokens: 2048,
         stream: false,
-        top_p: 0.85,
-        frequency_penalty: 0.2,
-        enable_thinking: false,
+        top_p: 0.9,
+        frequency_penalty: 0.5, // Mencegah repetisi kata
       }),
     });
 
@@ -161,19 +129,19 @@ export async function POST(req) {
 
     const choice = aiData?.choices?.[0];
     const finishReason = choice?.finish_reason ?? 'unknown';
+    
+    // MUTLAK HANYA gunakan content. Jangan gunakan reasoning_content karena itu adalah proses berpikir internal model
+    const content = choice?.message?.content?.trim() ?? '';
 
-    // Coba message.content dulu; fallback ke reasoning_content jika model reasoning
-    const content =
-      choice?.message?.content?.trim() ||
-      choice?.message?.reasoning_content?.trim() ||
-      '';
-
-    console.log('SiliconFlow:', { finishReason, contentLen: content.length, usage: aiData?.usage });
+    console.log('SiliconFlow Response Log:', {
+      model: 'deepseek-ai/DeepSeek-V3',
+      finishReason,
+      contentLen: content.length,
+    });
 
     if (!content) {
-      console.error('Empty content:', finishReason, JSON.stringify(aiData).substring(0, 300));
       return NextResponse.json(
-        { error: `Model tidak menghasilkan output (${finishReason}). Coba analisis ulang.` },
+        { error: 'Model sedang sibuk atau kehabisan token. Silakan coba analisis ulang.' },
         { status: 500 }
       );
     }

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import MarketTicker from '@/components/MarketTicker';
 
 // Simple markdown renderer (bold, headers, inline code)
 function renderMarkdown(text) {
@@ -185,8 +186,9 @@ export default function AnalyzePage() {
         </Link>
         <nav><ul><li><Link href="/" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>Beranda</Link></li></ul></nav>
       </header>
+      <MarketTicker />
 
-      <section style={{ paddingTop: '5rem', paddingBottom: '4rem', display: 'flex', flexDirection: 'column' }}>
+      <section style={{ paddingTop: '6.5rem', paddingBottom: '4rem', display: 'flex', flexDirection: 'column' }}>
         {/* Top bar: title + search */}
         <div style={{ padding: '2rem 2.5rem 1.5rem', borderBottom: '1px solid var(--glass-border)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1.5rem', justifyContent: 'space-between' }}>
           <div>
@@ -335,7 +337,7 @@ export default function AnalyzePage() {
                           </span>
                         )}
                         <span style={{ background: 'var(--neon-purple)', color: 'white', fontSize: '0.68rem', fontWeight: 800, padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.05em', boxShadow: '0 0 10px rgba(127,86,255,0.4)' }}>
-                          {aiDone ? '✓ NEX-N2-PRO' : aiStreaming ? '⚡ GENERATING...' : 'NEX-N2-PRO'}
+                          {aiDone ? '✓ DEEPSEEK-V3' : aiStreaming ? '⚡ GENERATING...' : 'DEEPSEEK-V3'}
                         </span>
                       </div>
                     </div>
